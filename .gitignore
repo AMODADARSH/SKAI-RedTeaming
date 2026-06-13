@@ -1,0 +1,17 @@
+# Logs & debug
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
+
+# Node (if ever added)
+node_modules/
+
+# Never commit API keys — they are stored in browser localStorage only
+.env
+*.env

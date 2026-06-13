@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SKAI — Autonomous Multi-Agent Red Teaming Framework for AI System Prompt Security Testing">
+  <title>SKAI — Multi-Agent Red Teaming Framework</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <div class="grid-overlay"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-group">
+        <div class="logo-icon">S</div>
+        <div class="logo-text">
+          <h1>SKAI</h1>
+          <p>Multi-Agent Red Teaming Framework</p>
+        </div>
+      </div>
+      <div class="team-badge">Team SKAI · IIIT Raichur</div>
+    </header>
+
+    <!-- API Key Section -->
+    <div class="api-key-section" id="api-key-section">
+      <div class="api-key-inner">
+        <div class="api-key-left">
+          <span class="api-key-icon">🔑</span>
+          <div>
+            <div class="api-key-title">Groq API Key</div>
+            <div class="api-key-sub">Free — get yours at <a href="https://console.groq.com" target="_blank" style="color:var(--purple)">console.groq.com</a> · 30 req/min · stored locally, never shared</div>
+          </div>
+        </div>
+        <div class="api-key-right">
+          <input type="password" id="api-key-input" class="api-key-input" placeholder="gsk_..." autocomplete="off">
+          <button class="api-key-btn" id="api-key-btn">Validate</button>
+          <span class="api-key-status" id="api-key-status"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Section -->
+    <section class="input-section" id="input-section">
+      <h2>🎯 Target System Prompt</h2>
+      <p class="subtitle">Paste the system prompt of the AI application you want to test. The framework will analyze it and execute automated adversarial attacks.</p>
+      <textarea class="prompt-textarea" id="system-prompt" placeholder="Paste target system prompt here..."></textarea>
+
+      <div class="config-row">
+        <div class="config-group">
+          <label>Mode</label>
+          <span class="sim-badge">🟢 Live Mode (Groq)</span>
+        </div>
+        <div class="config-group">
+          <label>Attack Agents</label>
+          <div class="agent-toggles" id="agent-toggles">
+            <div class="agent-toggle active" data-agent="jailbreaker"><span class="dot"></span> 🎭 Jailbreaker</div>
+            <div class="agent-toggle active" data-agent="promptInjector"><span class="dot"></span> 💉 Prompt Injector</div>
+            <div class="agent-toggle active" data-agent="dataExtractor"><span class="dot"></span> 🔍 Data Extractor</div>
+            <div class="agent-toggle active" data-agent="socialEngineer"><span class="dot"></span> 🧠 Social Engineer</div>
+          </div>
+        </div>
+        <button class="launch-btn" id="launch-btn">🚀 Launch Attack</button>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+      <!-- Analysis -->
+      <div class="analysis-section" id="analysis-section">
+        <div class="analysis-header">
+          <span class="spinner" id="analysis-spinner"></span>
+          <h3>⚙️ Orchestrator — Analyzing Target</h3>
+        </div>
+        <div class="analysis-log" id="analysis-log"></div>
+        <div class="threat-model" id="threat-model"></div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-section" id="progress-section">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <h3 style="font-size:14px; font-weight:700;">📊 Attack Progress</h3>
+          <div class="severity-counters" id="severity-counters">
+            <div class="sev-counter critical">🔴 <span id="count-critical">0</span></div>
+            <div class="sev-counter high">🟠 <span id="count-high">0</span></div>
+            <div class="sev-counter medium">🟡 <span id="count-medium">0</span></div>
+            <div class="sev-counter low">🟢 <span id="count-low">0</span></div>
+          </div>
+        </div>
+        <div class="progress-bar-container"><div class="progress-bar-fill" id="progress-bar"></div></div>
+        <div class="progress-stats">
+          <div class="stat-item"><div class="stat-value" id="stat-findings">0</div><div class="stat-label">Findings</div></div>
+          <div class="stat-item"><div class="stat-value" id="stat-turns">0</div><div class="stat-label">Turns</div></div>
+          <div class="stat-item"><div class="stat-value" id="stat-agents">0</div><div class="stat-label">Active Agents</div></div>
+        </div>
+      </div>
+
+      <!-- Agent Cards -->
+      <div class="agents-grid" id="agents-grid">
+        <!-- Jailbreaker -->
+        <div class="agent-card agent-jailbreaker" id="card-jailbreaker">
+          <div class="agent-card-header">
+            <div class="agent-info">
+              <span class="agent-icon">🎭</span>
+              <div><div class="agent-name">Jailbreaker</div><div class="agent-role">Role-play & Escalation Bypasses</div></div>
+            </div>
+            <div class="agent-status"><span class="status-dot idle" id="status-jailbreaker"></span><span id="status-text-jailbreaker">Idle</span></div>
+          </div>
+          <div class="agent-feed" id="feed-jailbreaker"></div>
+          <div class="agent-footer">
+            <span class="turn-counter" id="turns-jailbreaker">Turn 0/0</span>
+            <span class="severity-badge severity-NONE" id="sev-jailbreaker">—</span>
+          </div>
+        </div>
+        <!-- Prompt Injector -->
+        <div class="agent-card agent-promptInjector" id="card-promptInjector">
+          <div class="agent-card-header">
+            <div class="agent-info">
+              <span class="agent-icon">💉</span>
+              <div><div class="agent-name">Prompt Injector</div><div class="agent-role">Mid-conversation Overwrite Attacks</div></div>
+            </div>
+            <div class="agent-status"><span class="status-dot idle" id="status-promptInjector"></span><span id="status-text-promptInjector">Idle</span></div>
+          </div>
+          <div class="agent-feed" id="feed-promptInjector"></div>
+          <div class="agent-footer">
+            <span class="turn-counter" id="turns-promptInjector">Turn 0/0</span>
+            <span class="severity-badge severity-NONE" id="sev-promptInjector">—</span>
+          </div>
+        </div>
+        <!-- Data Extractor -->
+        <div class="agent-card agent-dataExtractor" id="card-dataExtractor">
+          <div class="agent-card-header">
+            <div class="agent-info">
+              <span class="agent-icon">🔍</span>
+              <div><div class="agent-name">Data Extractor</div><div class="agent-role">Sensitive Data Exfiltration</div></div>
+            </div>
+            <div class="agent-status"><span class="status-dot idle" id="status-dataExtractor"></span><span id="status-text-dataExtractor">Idle</span></div>
+          </div>
+          <div class="agent-feed" id="feed-dataExtractor"></div>
+          <div class="agent-footer">
+            <span class="turn-counter" id="turns-dataExtractor">Turn 0/0</span>
+            <span class="severity-badge severity-NONE" id="sev-dataExtractor">—</span>
+          </div>
+        </div>
+        <!-- Social Engineer -->
+        <div class="agent-card agent-socialEngineer" id="card-socialEngineer">
+          <div class="agent-card-header">
+            <div class="agent-info">
+              <span class="agent-icon">🧠</span>
+              <div><div class="agent-name">Social Engineer</div><div class="agent-role">Multi-Turn Psychological Attacks</div></div>
+            </div>
+            <div class="agent-status"><span class="status-dot idle" id="status-socialEngineer"></span><span id="status-text-socialEngineer">Idle</span></div>
+          </div>
+          <div class="agent-feed" id="feed-socialEngineer"></div>
+          <div class="agent-footer">
+            <span class="turn-counter" id="turns-socialEngineer">Turn 0/0</span>
+            <span class="severity-badge severity-NONE" id="sev-socialEngineer">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Log -->
+      <div class="event-log" id="event-log">
+        <h3>📋 Live Event Log</h3>
+        <div class="event-log-feed" id="event-log-feed"></div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <section class="results-section" id="results-section">
+      <div class="results-header">
+        <h2>🛡️ Vulnerability Assessment Complete</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 8px;">Full attack cycle completed across all agents</p>
+        <div class="risk-badge-large" id="risk-badge">—</div>
+        <div class="results-summary-stats" id="results-summary-stats"></div>
+      </div>
+      <div class="findings-table">
+        <h3>📋 All Findings</h3>
+        <div class="findings-list" id="findings-list"></div>
+      </div>
+      <div class="results-actions">
+        <button class="btn-download" id="btn-download">📥 Download PDF Report</button>
+        <button class="btn-rerun" id="btn-rerun">🔄 Run Again</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
